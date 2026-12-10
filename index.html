@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>كويز المحاضرة: أسئلة من أي محاضرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif'%3E%3F%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7f6; --card:#ffffff; --ink:#0f1f1d; --muted:#5b6f6c;
+  --brand:#0f766e; --brand-2:#14b8a6; --brand-soft:#e6f5f3;
+  --ok:#0f9d58; --ok-soft:#e7f6ed; --bad:#d93025; --bad-soft:#fdecea;
+  --line:#e2e9e7; --shadow:0 6px 20px rgba(15,60,55,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header.top{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(135deg,#0f766e,#0d9488 60%,#14b8a6);
+  color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 2px 12px rgba(15,118,110,.25);
+}
+header.top .logo{
+  width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.18);
+  display:grid;place-items:center;flex:none;
+  border:1px solid rgba(255,255,255,.25);color:#fff
+}
+header.top .logo svg{width:23px;height:23px}
+header.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+header.top p{margin:0;font-size:11.5px;opacity:.9}
+main{flex:1;padding:16px 14px 28px}
+.screen{display:none;animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+.tabs{display:flex;gap:6px;background:#eaf0ee;padding:5px;border-radius:14px;margin-bottom:14px}
+.tabs button{
+  flex:1;border:0;background:transparent;padding:9px 4px;border-radius:10px;
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;
+  transition:.15s
+}
+.tabs button.on{background:#fff;color:var(--brand);box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.drop{
+  border:2px dashed #b9d6d1;border-radius:16px;padding:26px 14px;text-align:center;
+  background:var(--brand-soft);cursor:pointer;transition:.15s
+}
+.drop:active{transform:scale(.99)}
+.drop .ic{line-height:0;color:var(--brand);margin-bottom:2px}
+.drop .ic svg{width:42px;height:42px}
+.ic-svg{display:inline-block;vertical-align:-4px;width:20px;height:20px}
+.verdict svg{width:22px;height:22px;flex:none}
+.drop b{display:block;margin-top:8px;font-size:15px;color:var(--brand)}
+.drop span{font-size:12.5px;color:var(--muted)}
+textarea{
+  width:100%;min-height:170px;border:1.5px solid var(--line);border-radius:14px;
+  padding:12px;font-family:inherit;font-size:14.5px;line-height:1.7;resize:vertical;
+  background:#fbfdfc;color:var(--ink)
+}
+textarea:focus{outline:2px solid var(--brand-2);border-color:transparent}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px}
+.row label{font-size:13.5px;font-weight:600;color:var(--muted)}
+select{
+  font-family:inherit;font-size:14px;padding:9px 12px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:600
+}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;border:0;border-radius:15px;padding:15px;font-family:inherit;
+  font-size:16px;font-weight:700;cursor:pointer;transition:.15s;
+}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;box-shadow:0 6px 18px rgba(13,148,136,.3)}
+.btn.primary:disabled{opacity:.55;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid #cfe3e0}
+.btn.wa{background:#25d366;color:#fff}
+.btn.sm{padding:11px;font-size:14px;border-radius:12px}
+.btn.addq{background:transparent;color:var(--brand);border:1.5px dashed #9ecfc8;font-weight:600;box-shadow:none}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0}
+.note{font-size:11.5px;color:#7c8c89;line-height:1.65;text-align:center;margin:8px 2px 0}
+.file-chip{
+  display:flex;align-items:center;gap:10px;background:var(--brand-soft);
+  border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px;color:var(--brand);font-weight:600
+}
+.file-chip .x{margin-inline-start:auto;background:#fff;border:0;border-radius:8px;padding:4px 9px;color:var(--bad);font-family:inherit;cursor:pointer;font-weight:700}
+.alert{border-radius:13px;padding:12px 14px;font-size:13.5px;margin-top:12px;display:none}
+.alert.on{display:block}
+.alert.err{background:var(--bad-soft);color:#8a1c12;border:1px solid #f5c6c1}
+.alert.info{background:#eef4ff;color:#1b3d8f;border:1px solid #d3e0ff}
+.spin{
+  width:38px;height:38px;border-radius:50%;border:3.5px solid #d8ebe8;
+  border-top-color:var(--brand);animation:sp .8s linear infinite;margin:0 auto 14px
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{text-align:center;padding:34px 10px}
+.loading p{font-size:14px;color:var(--muted);margin:6px 0 0}
+.loading b{font-size:16px;color:var(--brand)}
+.bar{height:7px;border-radius:99px;background:#e3eeec;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#0f766e);border-radius:99px;transition:width .4s}
+.qcount{font-size:12.5px;color:var(--muted);font-weight:600}
+h2.sec{font-size:16px;margin:0 0 10px;font-weight:700}
+.q-item{border-bottom:1px solid var(--line);padding:12px 0}
+.q-item:last-child{border-bottom:0}
+.q-item .qt{font-size:14.5px;font-weight:600;margin:0 0 8px}
+.q-item .op{font-size:13.5px;color:var(--muted);padding:3px 0;display:flex;gap:8px}
+.q-item .op.right{color:var(--ok);font-weight:700}
+.q-item .op .mk{flex:none;font-weight:700}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;width:100%;text-align:start;
+  background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:10px;font-family:inherit;font-size:15px;color:var(--ink);
+  cursor:pointer;transition:.15s;line-height:1.5
+}
+.opt:active{transform:scale(.995)}
+.opt .k{
+  flex:none;width:26px;height:26px;border-radius:9px;background:#eef3f2;color:var(--muted);
+  display:grid;place-items:center;font-size:13px;font-weight:700
+}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.opt[disabled]{cursor:default}
+.verdict{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15.5px;margin-bottom:10px}
+.verdict.ok{color:var(--ok)}
+.verdict.no{color:var(--bad)}
+.why{font-size:13.5px;line-height:1.65;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#f7faf9;border:1px solid var(--line)}
+.why b{display:block;font-size:12px;margin-bottom:2px;letter-spacing:.2px}
+.wt{display:block;unicode-bidi:plaintext;text-align:start}
+.why.ok{background:var(--ok-soft);border-color:#c9e9d5}
+.why.ok b{color:var(--ok)}
+.why.no{background:var(--bad-soft);border-color:#f5c6c1}
+.why.no b{color:var(--bad)}
+.prog-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.prog-wrap .bar{flex:1;margin:0}
+.score-ring{
+  width:132px;height:132px;border-radius:50%;margin:4px auto 14px;display:grid;place-items:center;
+  background:conic-gradient(var(--brand) calc(var(--p) * 1%), #e3eeec 0);
+  position:relative
+}
+.score-ring::after{content:'';position:absolute;inset:11px;background:#fff;border-radius:50%;z-index:1}
+.score-ring .val{position:relative;z-index:2;text-align:center}
+.score-ring .val b{display:block;font-size:30px;line-height:1.1;color:var(--brand)}
+.score-ring .val span{font-size:12px;color:var(--muted)}
+.center{text-align:center}
+.badge{display:inline-block;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px}
+.shared-head{text-align:center;padding:18px 6px 4px}
+.shared-head .big{font-size:44px;line-height:1}
+.shared-head h2{font-size:19px;margin:10px 0 4px}
+.shared-head p{font-size:13.5px;color:var(--muted);margin:0 0 4px}
+footer.foot{text-align:center;font-size:11.5px;color:#9aaba8;padding:6px 0 18px}
+.toast{
+  position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:88%;
+  background:#0f1f1d;color:#fff;font-size:13.5px;padding:11px 18px;border-radius:99px;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);
+  transition:.25s;pointer-events:none;z-index:99;text-align:center
+}
+.toast.on{opacity:1;transform:none}
+.sticky-actions{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:10px 0 calc(6px + env(safe-area-inset-bottom))}
+.boot-warn{background:#fff4e5;border:1px solid #ffd8a8;color:#7a4b00;padding:14px 16px;font-size:13.5px;line-height:1.75}
+.boot-warn b{display:block;font-size:15px;margin-bottom:6px}
+.boot-warn ol{margin:6px 0 0;padding-inline-start:20px}
+.boot-warn li{margin-bottom:4px}
+.boot-warn code{background:#fff;padding:1px 6px;border-radius:6px;font-size:12px;direction:ltr;display:inline-block;font-family:inherit}
+.linkbox{
+  background:#f7faf9;border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  font-size:11.5px;color:var(--muted);word-break:break-all;direction:ltr;text-align:left;max-height:76px;overflow:auto
+}
+</style>
+</head>
+<body>
+<div class="boot-warn" id="bootWarn">
+  <b>الأزرار مش بتشتغل؟</b>
+  المتصفح أو العارض اللي فتح الملف ده مانع تشغيل الجافاسكريبت، وعشان كده الموقع مش هيشتغل منه.
+  <ol>
+    <li>لو الملف مفتوح جوه واتساب أو عارض ملفات: اضغط على الملف واختار <code>Open with</code> وبعدين <code>Chrome</code>.</li>
+    <li>أو نزّل الملف من تطبيق Files وافتحه من Chrome.</li>
+    <li>ولو لسه: ارفع الملف على لينك (زي Vercel) وافتحه من اللينك، وساعتها كل حاجة هتشتغل على أي موبايل.</li>
+  </ol>
+  <div id="bootErr" style="margin-top:8px"></div>
+</div>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.2h6c0-.4.2-.9.6-1.2A6 6 0 0 0 12 3z"/></svg></div>
+    <div>
+      <h1>كويز المحاضرة</h1>
+      <p>ارفع المحاضرة → أسئلة امتحان → لينك تشاركه</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <section class="screen on" id="screen-home">
+      <div class="card">
+        <div class="tabs" id="tabs">
+          <button data-tab="file" class="on">ملف</button>
+          <button data-tab="image">صورة</button>
+          <button data-tab="text">نص</button>
+        </div>
+
+        <div id="tab-file">
+          <div class="drop" id="dropFile">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div>
+            <b>اختار المحاضرة</b>
+            <span>PDF أو PowerPoint أو Word</span>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.pptx,.docx,.txt,application/pdf,image/*" hidden>
+          <div id="fileChip"></div>
+        </div>
+
+        <div id="tab-image" style="display:none">
+          <div class="drop" id="dropImage">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+            <b>صورة سلايد أو صفحة</b>
+            <span>بيقرا الكلام من الصورة. الأفضل صورة واضحة ومضية</span>
+          </div>
+          <input type="file" id="imageInput" accept="image/*" hidden>
+          <div id="imageChip"></div>
+        </div>
+
+        <div id="tab-text" style="display:none">
+          <textarea id="textInput" placeholder="الصق نص المحاضرة هنا…"></textarea>
+        </div>
+
+        <div class="row">
+          <label for="count">عدد الأسئلة</label>
+          <select id="count">
+            <option value="5">5 أسئلة</option>
+            <option value="8" selected>8 أسئلة</option>
+            <option value="10">10 أسئلة</option>
+          </select>
+        </div>
+
+        <button class="btn primary" id="goBtn"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"/></svg>اعمل الأسئلة</button>
+        <div class="alert err" id="homeErr"></div>
+        <p class="hint">مجاني بالكامل، من غير تسجيل ولا حساب</p>
+        <p class="note">نص المحاضرة بيتبعت لخدمة ذكاء اصطناعي مجانية عشان تعمل الأسئلة، فما تحطش فيها بيانات مرضى حقيقية.</p>
+      </div>
+
+      <div class="card" id="lastCard" style="display:none">
+        <h2 class="sec">آخر كويز عملته</h2>
+        <p class="hint" style="text-align:start;margin:0 0 10px" id="lastInfo"></p>
+        <div class="btn-row">
+          <button class="btn primary sm" id="lastOpen">افتحه</button>
+          <button class="btn ghost sm" id="lastClear">امسحه</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="sec">مش عارف تبدأ منين؟</h2>
+        <button class="btn ghost sm" id="demoBtn">شوف كويز جاهز كمثال</button>
+      </div>
+      <footer class="foot">شغّال على الموبايل والكمبيوتر · اللينك بيشيل الكويز كله جواه</footer>
+    </section>
+
+    <!-- ================= LOADING ================= -->
+    <section class="screen" id="screen-loading">
+      <div class="card">
+        <div class="loading">
+          <div class="spin"></div>
+          <b id="loadTitle">بقرا المحاضرة…</b>
+          <p id="loadMsg">استنى شوية، بنجهز الأسئلة</p>
+          <div class="bar"><i id="loadBar" style="width:8%"></i></div>
+        </div>
+        <div class="alert info" id="loadInfo"></div>
+        <div class="alert err" id="loadErr"></div>
+        <div class="btn-row" id="loadActions" style="display:none;margin-top:12px">
+          <button class="btn ghost sm" id="retryBtn">جرّب تاني</button>
+          <button class="btn ghost sm" id="cancelBtn">رجوع</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= READY (preview of generated quiz) ================= -->
+    <section class="screen" id="screen-ready">
+      <div class="card">
+        <span class="badge" id="readyBadge">8 أسئلة</span>
+        <h2 class="sec" style="margin-top:10px" id="readyTitle" dir="auto">الكويز جاهز</h2>
+        <p class="hint" style="text-align:start;margin:0 0 4px" id="readySub">راجع الأسئلة، وبعدين ابدأ أو شارك اللينك</p>
+        <div class="sticky-actions" style="margin-top:14px">
+          <button class="btn primary" id="startBtn">ابدأ الاختبار</button>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn ghost sm" id="shareBtn">انسخ لينك المشاركة</button>
+          <button class="btn wa sm" id="waBtn">شارك واتساب</button>
+        </div>
+        <div class="alert info" id="fileWarn" style="display:none">انت فاتح الملف من التليفون على طول (file://). الكويز شغال، بس اللينك مش هيفتح عند حد تاني. ارفع الملف على لينك (زي Vercel) وبعدها اللينك هيشتغل مع أي حد.</div>
+        <p class="note">أي حد معاه لينك الكويز يقدر يفتحه ويحله، فابعته للناس اللي انت عايزهم بس.</p>
+        <div class="linkbox" id="linkBox" style="margin-top:10px;display:none"></div>
+        <p class="note" id="linkNote"></p>
+        <button class="btn ghost sm" id="newLectureBtn" style="margin-top:10px">محاضرة جديدة</button>
+      </div>
+      <div class="card">
+        <h2 class="sec">الأسئلة</h2>
+        <div id="readyList"></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="screen" id="screen-quiz">
+      <div class="card">
+        <div class="prog-wrap">
+          <span class="qcount" id="qProgress">سؤال 1 من 8</span>
+          <div class="bar"><i id="qBar" style="width:0%"></i></div>
+        </div>
+        <p id="qText" dir="auto" style="font-size:17px;font-weight:700;margin:4px 0 16px;line-height:1.55"></p>
+        <div id="qOptions"></div>
+        <div id="qFeedback"></div>
+        <div class="sticky-actions" id="qNextWrap" style="display:none">
+          <button class="btn primary" id="nextBtn">التالي</button>
+        </div>
+      </div>
+      <button class="btn ghost sm" id="quitBtn">اقفل الاختبار</button>
+      <button class="btn addq sm" id="addQBtn" style="display:none;margin-top:10px">+ زوّد ٥ أسئلة على نفس المحاضرة</button>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section class="screen" id="screen-result">
+      <div class="card center">
+        <div class="score-ring" id="ring" style="--p:0">
+          <div class="val"><b id="scoreBig">0%</b><span id="scoreSmall">0 من 0</span></div>
+        </div>
+        <h2 class="sec" id="resultTitle" style="margin-bottom:2px">خلصت الاختبار</h2>
+        <p class="hint" id="resultMsg" style="margin-top:0"></p>
+      </div>
+      <div class="card" id="reviewCard">
+        <h2 class="sec">راجع اللي غلطت فيه</h2>
+        <div id="reviewList"></div>
+      </div>
+      <div class="card">
+        <div class="btn-row">
+          <button class="btn primary sm" id="againBtn">أعد الاختبار</button>
+          <button class="btn wa sm" id="shareBtn2">شارك اللينك</button>
+        </div>
+        <button class="btn ghost sm" id="addQBtn2" style="display:none;margin-top:10px">زوّد ٥ أسئلة على نفس المحاضرة</button>
+        <button class="btn ghost sm" id="homeBtn" style="margin-top:10px">محاضرة جديدة</button>
+      </div>
+    </section>
+
+    <!-- ================= SHARED QUIZ LANDING ================= -->
+    <section class="screen" id="screen-shared">
+      <div class="card">
+        <div class="shared-head">
+          <div class="big" style="color:var(--brand)"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></div>
+          <h2 id="sharedTitle" dir="auto">كويز جاهز</h2>
+          <p id="sharedSub">حد بعتلك كويز جاهز، اختبر نفسك</p>
+          <span class="badge" id="sharedBadge">8 أسئلة</span>
+        </div>
+        <div class="sticky-actions" style="margin-top:18px">
+          <button class="btn primary" id="sharedStart">ابدأ الاختبار</button>
+        </div>
+        <p class="hint">مش محتاج تسجيل ولا تحميل، بيشتغل من اللينك على طول</p>
+      </div>
+      <div class="card">
+        <h2 class="sec">الأسئلة في الكويز</h2>
+        <div id="sharedList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var bootWarn = document.getElementById('bootWarn');
+  if(bootWarn) bootWarn.style.display = 'none';
+  window.onerror = function(msg, src, line){
+    if(bootWarn){
+      bootWarn.style.display = 'block';
+      var be = document.getElementById('bootErr');
+      if(be) be.textContent = 'تفاصيل تقنية: ' + msg + (line ? ' (سطر ' + line + ')' : '');
+    }
+    return false;
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>';
+  var ICON_NO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>';
+  var AI_URL = "https://text.pollinations.ai/openai";
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  var PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var JSZIP = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  var TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+
+  var state = {
+    quiz:null,          // {title, qs:[{q,o:[4],a,w:[4]}]}
+    source:null,        // {kind:'text'|'image', text, dataUrl, name}
+    answers:[],         // chosen index per question, null if unanswered
+    idx:0,
+    shared:false,
+    count:8,
+    shareUrl:'',
+    longUrl:'',
+    busy:false,
+    lastGenAt:0,
+    firstNew:0
+  };
+
+  /* ---------------- utils ---------------- */
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2400);
+  }
+  function show(id){
+    var all = document.querySelectorAll('.screen');
+    for(var i=0;i<all.length;i++) all[i].classList.remove('on');
+    $(id).classList.add('on');
+    window.scrollTo(0,0);
+  }
+  function esc(s){
+    return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function loadScript(src){
+    return new Promise(function(res,rej){
+      var s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = function(){ rej(new Error('script:'+src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var STORE_KEY = 'lq_last_quiz';
+  var LEC_KEY = 'lq_last_lecture';
+  function saveLecture(text){
+    try { localStorage.setItem(LEC_KEY, String(text || '').slice(0, 60000)); } catch(e){}
+  }
+  function loadLecture(){
+    try { return localStorage.getItem(LEC_KEY) || ''; } catch(e){ return ''; }
+  }
+  function lectureText(){
+    if(state.source && state.source.text) return state.source.text;
+    return loadLecture();
+  }
+  function saveQuiz(quiz){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ title: quiz.title, qs: quiz.qs, at: Date.now() })); } catch(e){}
+  }
+  function loadSaved(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return null;
+      var o = JSON.parse(raw);
+      if(o && o.qs && o.qs.length) return o;
+    } catch(e){}
+    return null;
+  }
+  function clearSaved(){ try { localStorage.removeItem(STORE_KEY); } catch(e){} }
+  function renderLastCard(){
+    var o = loadSaved();
+    if(!o){ $('lastCard').style.display = 'none'; return; }
+    $('lastCard').style.display = 'block';
+    $('lastInfo').textContent = (o.title || 'كويز') + ' · ' + o.qs.length + ' أسئلة. متاح من غير إنترنت.';
+  }
+
+  /* ---------------- extraction ---------------- */
+  function fileExt(name){ var m=/\.([a-z0-9]+)$/i.exec(name||''); return m?m[1].toLowerCase():''; }
+
+  function readFileBytes(file){
+    return new Promise(function(res,rej){
+      var r = new FileReader();
+      r.onload = function(){ res(new Uint8Array(r.result)); };
+      r.onerror = function(){ rej(new Error('read')); };
+      r.readAsArrayBuffer(file);
+    });
+  }
+  function readFileDataURL(file){
+    return new Promise(function(res,rej){
+      var r = new FileReader();
+      r.onload = function(){ res(String(r.result)); };
+      r.onerror = function(){ rej(new Error('read')); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function pdfToText(bytes, onProgress){
+    return loadScript(PDFJS).then(function(){
+      if(!window.pdfjsLib) throw new Error('pdfjs');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      return window.pdfjsLib.getDocument({ data: bytes }).promise;
+    }).then(function(pdf){
+      var n = pdf.numPages, parts = [];
+      var chain = Promise.resolve();
+      for(var i=1;i<=n;i++){
+        (function(p){
+          chain = chain.then(function(){ return pdf.getPage(p); }).then(function(page){
+            return page.getTextContent();
+          }).then(function(tc){
+            var line = tc.items.map(function(it){ return it.str; }).join(' ');
+            parts.push(line.replace(/\s+/g,' ').trim());
+            if(onProgress) onProgress(Math.round(p/n*100));
+          });
+        })(i);
+      }
+      return chain.then(function(){ return parts.join('\n'); });
+    });
+  }
+
+  function zipToText(bytes, kind){
+    return loadScript(JSZIP).then(function(){
+      return window.JSZip.loadAsync(bytes);
+    }).then(function(zip){
+      var names = [];
+      zip.forEach(function(path){ names.push(path); });
+      var pick;
+      if(kind === 'pptx'){
+        pick = names.filter(function(n){ return /^ppt\/slides\/slide\d+\.xml$/.test(n); });
+        pick.sort(function(a,b){
+          var na = parseInt(a.replace(/\D+/g,''),10), nb = parseInt(b.replace(/\D+/g,''),10);
+          return na-nb;
+        });
+      } else {
+        pick = names.filter(function(n){ return n === 'word/document.xml'; });
+      }
+      var out = [];
+      var chain = Promise.resolve();
+      pick.forEach(function(n){
+        chain = chain.then(function(){ return zip.file(n).async('string'); }).then(function(xml){
+          var doc = new DOMParser().parseFromString(xml, 'application/xml');
+          var nodes = doc.getElementsByTagName('*');
+          var buf = [];
+          for(var i=0;i<nodes.length;i++){
+            var tag = nodes[i].localName;
+            if(tag === 't' || tag === 'p'){
+              if(tag === 't' && nodes[i].textContent) buf.push(nodes[i].textContent);
+            }
+          }
+          var txt = buf.join(' ').replace(/\s+/g,' ').trim();
+          if(txt) out.push(txt);
+        });
+      });
+      return chain.then(function(){ return out.join('\n'); });
+    });
+  }
+
+  /* ---------------- AI ---------------- */
+  function chunkSample(text, budget){
+    text = String(text||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+    if(text.length <= budget) return text;
+    var paras = text.split(/\n+/).filter(function(p){ return p.trim().length>0; });
+    var out = [], used = 0;
+    if(paras.length < 6){
+      return text.slice(0, budget);
+    }
+    // take evenly spaced paragraphs to cover the whole lecture
+    var step = paras.length / Math.max(6, Math.ceil(budget/420));
+    for(var i=0;i<paras.length;i+=Math.max(1,Math.floor(step))){
+      var p = paras[i];
+      if(used + p.length + 1 > budget) break;
+      out.push(p); used += p.length + 1;
+    }
+    return out.join('\n');
+  }
+
+  function buildPrompt(text, count){
+    var sys = "You are an experienced nursing lecturer who writes exam questions. You reply with valid JSON only, with no other text.";
+    var lecture = chunkSample(text, 10500);
+    var p = "From the lecture text below, write " + count + " multiple-choice exam questions (not too easy, not trick questions).\n" +
+      "Write everything in English: the title, every question, all four options, and all four explanation sentences. Even if the lecture is in another language, the questions and the explanations must still be in English. Do not write any Arabic.\n\n" +
+      "Rules you must follow:\n" +
+      "1) Each question has exactly 4 options, and only one of them is correct.\n" +
+      "2) \"a\" is the index of the correct option (0, 1, 2 or 3).\n" +
+      "3) \"w\" holds 4 very short sentences (3-7 words each), one per option in the same order: if that option is wrong, say why it is wrong; if it is correct, say why it is correct.\n" +
+      "4) Do not repeat a question, and cover the whole lecture, not only the beginning.\n" +
+      "5) No long explanations: keep everything very short so the reply is never cut off.\n\n" +
+      "Return JSON in exactly this shape:\n" +
+      '{"title":"short English title of the lecture","questions":[{"q":"question","o":["option 1","option 2","option 3","option 4"],"a":0,"w":["sentence","sentence","sentence","sentence"]}]}\n\n' +
+      "Lecture:\n" + lecture;
+    return [{ role:'system', content: sys }, { role:'user', content: p }];
+  }
+
+  function callAI(messages){
+    return fetch(AI_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'openai',
+        messages: messages,
+        response_format:{ type:'json_object' }
+      })
+    }).then(function(res){
+      if(!res.ok){
+        var err = new Error('http');
+        err.status = res.status;
+        err.retryAfter = res.headers.get('Retry-After');
+        return res.text().then(function(t){ err.body = t; throw err; });
+      }
+      return res.json();
+    }).then(function(data){
+      var txt = '';
+      try { txt = data.choices[0].message.content || ''; } catch(e){}
+      if(!txt) throw new Error('empty');
+      return txt;
+    });
+  }
+
+  /* pulls complete question objects out of a truncated / messy reply */
+  function salvageQuestions(raw){
+    var out = [];
+    var start = raw.indexOf('[');
+    if(start < 0) start = raw.indexOf('{');
+    if(start < 0) return out;
+    var depth = 0, buf = '', inStr = false, esc = false;
+    for(var i=start;i<raw.length;i++){
+      var c = raw[i];
+      if(inStr){
+        buf += c;
+        if(esc){ esc = false; }
+        else if(c === '\\'){ esc = true; }
+        else if(c === '"'){ inStr = false; }
+        continue;
+      }
+      if(c === '"'){ inStr = true; buf += c; continue; }
+      if(c === '{'){
+        if(depth === 0) buf = '';
+        depth++; buf += c; continue;
+      }
+      if(c === '}'){
+        depth--; buf += c;
+        if(depth === 0){
+          try { var obj = JSON.parse(buf); if(obj && obj.q && obj.o) out.push(obj); } catch(e){}
+          buf = '';
+        }
+        continue;
+      }
+      if(depth > 0) buf += c;
+    }
+    return out;
+  }
+
+  function salvageTitle(raw){
+    var m = /"title"\s*:\s*"([^"]{1,120})"/.exec(raw || '');
+    return m ? m[1] : '';
+  }
+
+  function normalizeQuiz(obj, want){
+    var qs = [];
+    var src = [];
+    if(obj && obj.questions && obj.questions.length) src = obj.questions;
+    else if(Array.isArray(obj)) src = obj;
+    for(var i=0;i<src.length;i++){
+      var q = src[i] || {};
+      var text = String(q.q || q.question || '').trim();
+      var opts = q.o || q.options || q.choices || [];
+      var ans = (q.a !== undefined ? q.a : (q.answer !== undefined ? q.answer : 0));
+      var whys = q.w || q.why || q.whys || [];
+      if(!text || !opts || opts.length < 2) continue;
+      opts = opts.map(function(o){
+        if(o && typeof o === 'object') return String(o.t || o.text || '').trim();
+        return String(o||'').trim();
+      }).filter(function(o){ return o.length>0; });
+      if(opts.length < 2) continue;
+      while(opts.length < 4) opts.push('…');
+      opts = opts.slice(0,4);
+      ans = parseInt(ans,10);
+      if(isNaN(ans) || ans < 0 || ans > 3) ans = 0;
+      whys = (Array.isArray(whys)?whys:[]).map(function(w){
+        if(w && typeof w === 'object') return String(w.t || w.text || w.why || '').trim();
+        return String(w||'').trim();
+      });
+      while(whys.length < 4) whys.push('');
+      whys = whys.slice(0,4);
+      qs.push({ q:text, o:opts, a:ans, w:whys });
+    }
+    // dedupe by question text
+    var seen = {}, uniq = [];
+    for(var j=0;j<qs.length;j++){
+      var k = qs[j].q.replace(/\s+/g,' ').toLowerCase();
+      if(seen[k]) continue;
+      seen[k] = 1; uniq.push(qs[j]);
+    }
+    if(want && uniq.length > want) uniq = uniq.slice(0, want);
+    var title = (obj && obj.title) ? String(obj.title).trim() : '';
+    return { title: title || 'Lecture Quiz', qs: uniq };
+  }
+
+  function parseReply(raw, want){
+    try {
+      var obj = JSON.parse(raw);
+      var n = normalizeQuiz(obj, want);
+      if(n.qs.length) return n;
+    } catch(e){}
+    var salv = salvageQuestions(raw);
+    if(salv.length){
+      var n2 = normalizeQuiz({ title: salvageTitle(raw), questions: salv }, want);
+      if(n2.qs.length) return n2;
+    }
+    return { title:'', qs:[] };
+  }
+
+  /* ---------------- share link ---------------- */
+  function b64urlEncode(bytes){
+    var bin = '', chunk = 0x8000;
+    for(var i=0;i<bytes.length;i+=chunk){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i+chunk));
+    }
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function b64urlDecode(str){
+    var s = str.replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length % 4) s += '=';
+    var bin = atob(s), arr = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+  function deflate(bytes){
+    if(typeof CompressionStream === 'undefined') return Promise.reject(new Error('no-cs'));
+    var cs = new CompressionStream('deflate-raw');
+    var stream = new Blob([bytes]).stream().pipeThrough(cs);
+    return new Response(stream).arrayBuffer().then(function(b){ return new Uint8Array(b); });
+  }
+  function inflate(bytes){
+    if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no-ds'));
+    var ds = new DecompressionStream('deflate-raw');
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer().then(function(b){ return new Uint8Array(b); });
+  }
+  function encodeQuiz(quiz){
+    var json = JSON.stringify({ t: quiz.title, q: quiz.qs.map(function(q){
+      return [q.q, q.o, q.a, q.w];
+    })});
+    var bytes = new TextEncoder().encode(json);
+    return deflate(bytes).then(function(z){
+      return '1' + b64urlEncode(z);
+    }).catch(function(){
+      return '0' + b64urlEncode(bytes);
+    });
+  }
+  function decodeQuiz(payload){
+    return new Promise(function(res){
+      var flag = payload.charAt(0);
+      var bytes;
+      try { bytes = b64urlDecode(payload.slice(1)); } catch(e){ return res(null); }
+      var done = function(raw){
+        try {
+          var obj = JSON.parse(new TextDecoder().decode(raw));
+          var qs = (obj.q || obj.questions || []).map(function(q){
+            if(Array.isArray(q)) return { q:q[0], o:q[1], a:q[2], w:q[3] };
+            return { q:q.q, o:q.o, a:q.a, w:q.w };
+          });
+          res({ title: obj.t || obj.title || 'Shared Quiz', qs: qs });
+        } catch(e){ res(null); }
+      };
+      if(flag === '1'){
+        inflate(bytes).then(done).catch(function(){ res(null); });
+      } else { done(bytes); }
+    });
+  }
+  function isLocalFile(){ return location.protocol === 'file:'; }
+  function withTimeout(promise, ms){
+    return new Promise(function(res, rej){
+      var t = setTimeout(function(){ rej(new Error('timeout')); }, ms);
+      promise.then(function(v){ clearTimeout(t); res(v); }, function(e){ clearTimeout(t); rej(e); });
+    });
+  }
+  function shorten(long){
+    var enc = encodeURIComponent(long);
+    var services = [
+      function(){ return fetch('https://clck.ru/--?url=' + enc).then(function(r){ return r.text(); }).then(function(t){ t = (t||'').trim(); if(/^https?:\/\/\S+$/.test(t)) return t; throw new Error('clck'); }); },
+      function(){ return fetch('https://is.gd/create.php?format=json&url=' + enc).then(function(r){ return r.json(); }).then(function(j){ if(j && j.shorturl) return j.shorturl; throw new Error('isgd'); }); },
+      function(){ return fetch('https://da.gd/shorten?url=' + enc).then(function(r){ return r.text(); }).then(function(t){ t = (t||'').trim(); if(/^https?:\/\/\S+$/.test(t)) return t; throw new Error('dagd'); }); },
+      function(){ return fetch('https://v.gd/create.php?format=json&url=' + enc).then(function(r){ return r.json(); }).then(function(j){ if(j && j.shorturl) return j.shorturl; throw new Error('vgd'); }); }
+    ];
+    var i = 0;
+    function next(){
+      if(i >= services.length) return Promise.reject(new Error('noshortener'));
+      var f = services[i++];
+      return withTimeout(f(), 6000).catch(next);
+    }
+    return next();
+  }
+  function shareUrl(quiz){
+    return encodeQuiz(quiz).then(function(payload){
+      var base = location.origin + location.pathname + location.search;
+      var long = base + '#q=' + payload;
+      state.longUrl = long;
+      if(isLocalFile()){ state.shareUrl = long; return long; }
+      return shorten(long).then(function(short){
+        state.shareUrl = short;
+        return short;
+      }).catch(function(){
+        state.shareUrl = long;
+        return long;
+      });
+    });
+  }
+  function refreshShare(){
+    if(!state.quiz) return Promise.resolve('');
+    return shareUrl(state.quiz).then(function(u){
+      var box = $('linkBox');
+      if(box){
+        box.textContent = u;
+        box.style.display = 'block';
+        if(isLocalFile()) $('fileWarn').style.display = 'block';
+        var note = $('linkNote');
+        if(note){
+          note.textContent = (u === state.longUrl)
+            ? 'اللينك ده طويل شوية، فلو اتبعت في رسالة ممكن يتقطع.'
+            : 'لينك قصير جاهز للشير.';
+        }
+      }
+      return u;
+    });
+  }
+
+  /* ---------------- home UI ---------------- */
+  var tab = 'file';
+  function setTab(t){
+    tab = t;
+    var btns = $('tabs').querySelectorAll('button');
+    for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab')===t);
+    $('tab-file').style.display = (t==='file')?'block':'none';
+    $('tab-image').style.display = (t==='image')?'block':'none';
+    $('tab-text').style.display = (t==='text')?'block':'none';
+  }
+  $('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return; setTab(b.getAttribute('data-tab'));
+  });
+
+  var pickedFile = null, pickedImage = null;
+
+  $('dropFile').addEventListener('click', function(){ $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    pickedFile = f;
+    $('fileChip').innerHTML = '<div class="file-chip"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10.5 18a2 2 0 0 1-3-3l7.5-7.5"/></svg> <span>'+esc(f.name)+'</span><button class="x" type="button">حذف</button></div>';
+    $('fileChip').querySelector('.x').addEventListener('click', function(){
+      pickedFile = null; $('fileChip').innerHTML=''; $('fileInput').value='';
+    });
+  });
+  $('dropImage').addEventListener('click', function(){ $('imageInput').click(); });
+  $('imageInput').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    pickedImage = f;
+    $('imageChip').innerHTML = '<div class="file-chip"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> <span>'+esc(f.name)+'</span><button class="x" type="button">حذف</button></div>';
+    $('imageChip').querySelector('.x').addEventListener('click', function(){
+      pickedImage = null; $('imageChip').innerHTML=''; $('imageInput').value='';
+    });
+  });
+
+  function setLoad(title, msg, pct){
+    $('loadTitle').textContent = title;
+    if(msg) $('loadMsg').textContent = msg;
+    $('loadBar').style.width = (pct||10) + '%';
+  }
+  function loadError(msg, canRetry){
+    $('loadInfo').classList.remove('on');
+    $('loadErr').textContent = msg;
+    $('loadErr').classList.add('on');
+    $('loadActions').style.display = 'grid';
+    $('retryBtn').style.display = canRetry === false ? 'none' : 'block';
+  }
+
+  /* ---------------- generation flow ---------------- */
+  var RETRY_TEXT = 'الخدمة المجانية مشغولة دلوقتي (بسّطة واحدة كل ٤٥ ثانية). استنى ثانية وجرّب تاني، أو غيّر الشبكة.';
+
+  function ocrImage(file, onProgress){
+    return loadScript(TESS).then(function(){
+      if(!window.Tesseract) throw new Error('ocr');
+      return window.Tesseract.createWorker('ara+eng', 1, {
+        logger: function(m){
+          if(onProgress && m && typeof m.progress === 'number') onProgress(m.progress);
+        }
+      });
+    }).then(function(worker){
+      return worker.recognize(file).then(function(res){
+        var text = (res && res.data && res.data.text) || '';
+        return worker.terminate().then(function(){ return text; });
+      }, function(err){
+        try { worker.terminate(); } catch(e){}
+        throw err;
+      });
+    });
+  }
+
+  function sourceFromInput(){
+    var count = parseInt($('count').value,10) || 8;
+    state.count = count;
+    if(tab === 'text'){
+      var txt = $('textInput').value.trim();
+      if(txt.length < 60) return Promise.reject(new Error('need-text'));
+      state.source = { kind:'text', text: txt };
+      saveLecture(txt);
+      return Promise.resolve();
+    }
+    if(tab === 'file'){
+      if(!pickedFile) return Promise.reject(new Error('need-file'));
+      var ext = fileExt(pickedFile.name);
+      show('screen-loading'); setLoad('بقرا الملف…', 'بنستخرج الكلام من ' + pickedFile.name, 12);
+      return readFileBytes(pickedFile).then(function(bytes){
+        if(ext === 'pdf') return pdfToText(bytes, function(p){ setLoad('بقرا الـPDF…', 'بنستخرج الكلام من الصفحات', Math.min(55, 12 + p*0.43)); });
+        if(ext === 'pptx') return zipToText(bytes, 'pptx');
+        if(ext === 'docx') return zipToText(bytes, 'docx');
+        return new TextDecoder().decode(bytes);
+      }).then(function(text){
+        text = (text||'').trim();
+        if(text.length < 60) throw new Error('empty-text');
+        state.source = { kind:'text', text:text };
+        saveLecture(text);
+      });
+    }
+    if(!pickedImage) return Promise.reject(new Error('need-image'));
+    show('screen-loading'); setLoad('بقرا الصورة…', 'بنستخرج الكلام من الصورة', 10);
+    return ocrImage(pickedImage, function(pr){
+      setLoad('بقرا الصورة…', 'بنستخرج الكلام من الصورة', 10 + Math.round(pr*45));
+    }).then(function(text){
+      text = (text||'').replace(/[ \t]+/g,' ').trim();
+      if(text.length < 40) throw new Error('empty-image');
+      state.source = { kind:'text', text:text };
+      saveLecture(text);
+    });
+  }
+
+  function runGeneration(){
+    var count = state.count;
+    state.lastGenAt = Date.now();
+    setLoad('بكتب الأسئلة…', 'الذكاء الاصطناعي بيقرا المحاضرة ويجهز ' + count + ' أسئلة', 65);
+    return callAI(buildPrompt(state.source.text, count)).then(function(raw){
+      setLoad('بجهز الأسئلة…', 'بنسّق اللي رجع', 92);
+      var quiz = parseReply(raw, count);
+      if(!quiz.qs.length) throw new Error('parse');
+      quiz.title = quiz.title || 'Lecture Quiz';
+      state.quiz = quiz;
+      state.answers = [];
+      saveQuiz(quiz);
+      renderLastCard();
+      renderReady(quiz);
+      show('screen-ready');
+      refreshShare();
+    });
+  }
+
+  function explainError(err){
+    if(err && err.status === 402) return RETRY_TEXT;
+    if(err && err.status === 413) return 'المحاضرة طويلة على الخدمة المجانية. جرّب تقص النص أو ترفع جزء منها.';
+    if(err && err.status === 422) return 'الأسئلة طلعت طويلة. قلّل عدد الأسئلة وجرّب تاني.';
+    if(err && err.message === 'empty-text') return 'مقدرتش ألاقي كلام في الملف. لو الـPDF صور ممسوحة، حوّله لصور وارفعها من تاب "صورة".';
+    if(err && err.message === 'empty-image') return 'مقدرتش أقرا كلام واضح في الصورة. جرّب صورة أوضح أو ارفع الـPDF.';
+    if(err && err.message === 'parse') return 'الرد رجع مش كامل. جرّب تاني، ولو حصل تاني قلّل عدد الأسئلة.';
+    if(err && String(err.message||'').indexOf('script:') === 0) return 'مش قادر أحمّل أداة قراءة الملفات. اتأكد من الإنترنت وجرّب تاني.';
+    if(err && (err instanceof TypeError || String(err.message||'').indexOf('Failed to fetch') >= 0 || String(err.message||'').indexOf('NetworkError') >= 0)) return 'مشكلة في الاتصال بالإنترنت. اتأكد من النت وجرّب تاني.';
+    return 'حصلت مشكلة في الاتصال. جرّب تاني بعد شوية.';
+  }
+
+  function generate(){
+    $('homeErr').classList.remove('on');
+    if(navigator.onLine === false){
+      $('homeErr').textContent = 'مفيش نت دلوقتي. توليد الأسئلة محتاج إنترنت، بس آخر كويز عملته تقدر تحله من غير نت.';
+      $('homeErr').classList.add('on');
+      renderLastCard();
+      return;
+    }
+    sourceFromInput().then(function(){
+      show('screen-loading');
+      return runGeneration();
+    }).catch(function(err){
+      var msg = err && err.message;
+      if(msg === 'need-text' || msg === 'need-file' || msg === 'need-image'){
+        $('homeErr').textContent = (msg === 'need-text') ? 'الصق نص المحاضرة (٦٠ حرف على الأقل) الأول.'
+          : (msg === 'need-file') ? 'اختار ملف المحاضرة الأول.' : 'اختار صورة الأول.';
+        $('homeErr').classList.add('on');
+        return;
+      }
+      show('screen-loading');
+      loadError(explainError(err), true);
+    });
+  }
+
+  $('goBtn').addEventListener('click', generate);
+  $('retryBtn').addEventListener('click', function(){
+    $('loadErr').classList.remove('on');
+    if(!state.source){ show('screen-home'); return; }
+    $('loadActions').style.display = 'none';
+    setLoad('بكتب الأسئلة…', 'بنحاول تاني', 50);
+    runGeneration().catch(function(err){ loadError(explainError(err), true); });
+  });
+
+  $('cancelBtn').addEventListener('click', function(){ show('screen-home'); });
+
+  /* ---------------- add more questions ---------------- */
+  function canAddMore(){ return !state.shared && !!lectureText(); }
+  function setAddBusy(flag){
+    var b1 = $('addQBtn'), b2 = $('addQBtn2');
+    [b1, b2].forEach(function(b){
+      if(!b) return;
+      b.disabled = !!flag;
+      b.textContent = flag ? 'بجهز أسئلة جديدة…' : '+ زوّد ٥ أسئلة على نفس المحاضرة';
+    });
+  }
+  function updateAddButtons(){
+    var show = canAddMore() ? 'block' : 'none';
+    if($('addQBtn')) $('addQBtn').style.display = show;
+    if($('addQBtn2')) $('addQBtn2').style.display = show;
+  }
+  function updateProgress(){
+    var n = state.quiz.qs.length;
+    $('qProgress').textContent = 'سؤال ' + (state.idx + 1) + ' من ' + n;
+    var done = state.answers[state.idx] !== null ? state.idx + 1 : state.idx;
+    $('qBar').style.width = Math.round(done / n * 100) + '%';
+  }
+  function buildAddPrompt(lecture, existing, n){
+    var list = existing.slice(-20).map(function(q, i){ return (i + 1) + ') ' + q; }).join('\n');
+    var body = chunkSample(lecture, 8500);
+    return 'From the same lecture below, write ' + n + ' new multiple-choice questions.\n' +
+      'Very important: do not repeat any of the existing questions, and do not ask about the same point in different words.\n' +
+      'Same rules: write everything in English (the question, the four options, and the four explanation sentences) even if the lecture is in another language, do not write any Arabic, each question has 4 options and only one is correct, ' +
+      '"a" is the index of the correct option (0-3), and "w" holds 4 very short sentences (3-7 words) for each option: why it is wrong or why it is right.\n' +
+      'Return JSON only in this shape: {"title":"short English title","questions":[{"q":"","o":["","","",""],"a":0,"w":["","","",""]}]}\n\n' +
+      'Existing questions:\n' + list + '\n\nLecture:\n' + body;
+  }
+  function addQuestions(n){
+    n = n || 5;
+    var lecture = lectureText();
+    if(!lecture){ toast('مفيش نص المحاضرة محفوظ، ارفع المحاضرة تاني'); return; }
+    if(state.busy) return;
+    var now = Date.now();
+    if(now - state.lastGenAt < 45000){
+      var wait = Math.ceil((45000 - (now - state.lastGenAt)) / 1000);
+      toast('استنى ' + wait + ' ثانية وجرّب تاني');
+      return;
+    }
+    state.busy = true;
+    setAddBusy(true);
+    state.lastGenAt = Date.now();
+    var existing = state.quiz.qs.map(function(q){ return q.q; });
+    callAI([
+      { role:'system', content:'You are an experienced nursing lecturer who writes exam questions. You reply with valid JSON only, with no other text.' },
+      { role:'user', content: buildAddPrompt(lecture, existing, n) }
+    ]).then(function(raw){
+      var extra = parseReply(raw, n);
+      if(!extra.qs.length) throw new Error('parse');
+      var seen = {}, added = 0, firstNew = state.quiz.qs.length;
+      state.quiz.qs.forEach(function(q){ seen[q.q.replace(/\s+/g,' ').toLowerCase()] = 1; });
+      extra.qs.forEach(function(q){
+        var k = q.q.replace(/\s+/g,' ').toLowerCase();
+        if(seen[k]) return;
+        seen[k] = 1;
+        state.quiz.qs.push(q);
+        state.answers.push(null);
+        added++;
+      });
+      if(!added) throw new Error('dup');
+      state.firstNew = firstNew;
+      saveQuiz(state.quiz);
+      renderLastCard();
+      refreshShare();
+      return added;
+    }).then(function(added){
+      state.busy = false; setAddBusy(false);
+      if($('screen-result').classList.contains('on')){
+        state.idx = state.firstNew;
+        show('screen-quiz');
+        renderQuestion();
+        toast('اتضافوا ' + added + ' أسئلة، كمّل من هنا');
+      } else if($('screen-quiz').classList.contains('on')){
+        updateProgress();
+        if(state.idx < state.quiz.qs.length - 1) $('nextBtn').textContent = 'التالي';
+        toast('اتضافوا ' + added + ' أسئلة في آخر الكويز');
+      } else {
+        renderReady(state.quiz);
+        toast('اتضافوا ' + added + ' أسئلة');
+      }
+    }).catch(function(err){
+      state.busy = false; setAddBusy(false);
+      if(err && err.status === 402) toast('الخدمة المجانية مشغولة، استنى ٤٥ ثانية وجرّب تاني');
+      else if(err && err.message === 'dup') toast('الأسئلة الجديدة طلعت مكررة، جرّب تاني');
+      else if(err && err.message === 'parse') toast('مقدرتش أطلع أسئلة جديدة، جرّب تاني');
+      else toast('حصلت مشكلة، جرّب تاني');
+    });
+  }
+  $('addQBtn').addEventListener('click', function(){ addQuestions(5); });
+  $('addQBtn2').addEventListener('click', function(){ addQuestions(5); });
+
+  /* ---------------- ready screen ---------------- */
+  function renderReady(quiz){
+    $('readyBadge').textContent = quiz.qs.length + ' أسئلة';
+    $('readyTitle').textContent = quiz.title || 'الكويز جاهز';
+    $('readySub').textContent = 'راجع الأسئلة، وبعدين ابدأ أو ابعت اللينك لأصحابك';
+    var html = '';
+    for(var i=0;i<quiz.qs.length;i++){
+      var q = quiz.qs[i];
+      html += '<div class="q-item"><p class="qt" dir="auto">'+(i+1)+'. '+esc(q.q)+'</p>';
+      for(var j=0;j<q.o.length;j++){
+        html += '<div class="op'+(j===q.a?' right':'')+'" dir="auto"><span class="mk">'+(j===q.a?'✓':'•')+'</span><span>'+esc(q.o[j])+'</span></div>';
+      }
+      html += '</div>';
+    }
+    $('readyList').innerHTML = html;
+  }
+
+  function copyLink(){
+    if(!state.quiz) return;
+    shareUrl(state.quiz).then(function(url){
+      var ok = function(){ toast('اتنسخ اللينك'); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(ok).catch(function(){ legacyCopy(url, ok); });
+      } else legacyCopy(url, ok);
+    });
+  }
+  function legacyCopy(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb(); } catch(e){ toast('انسخ اللينك من الصندوق تحت'); }
+    document.body.removeChild(ta);
+  }
+  function shareWhatsApp(){
+    if(!state.quiz) return;
+    shareUrl(state.quiz).then(function(url){
+      var msg = 'كويز: ' + (state.quiz.title||'المحاضرة') + ' (' + state.quiz.qs.length + ' أسئلة). اختبر نفسك:\n' + url;
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    });
+  }
+
+  $('startBtn').addEventListener('click', function(){ startQuiz(state.quiz, false); });
+  $('sharedStart').addEventListener('click', function(){});
+  $('shareBtn').addEventListener('click', copyLink);
+  $('waBtn').addEventListener('click', shareWhatsApp);
+  $('shareBtn2').addEventListener('click', shareWhatsApp);
+  $('newLectureBtn').addEventListener('click', function(){
+    state.quiz = null; state.answers = []; state.source = null;
+    show('screen-home');
+  });
+  $('homeBtn').addEventListener('click', function(){
+    state.quiz = null; state.answers = []; state.source = null;
+    show('screen-home');
+  });
+
+  /* ---------------- quiz mode ---------------- */
+  function startQuiz(quiz, shared){
+    if(!quiz || !quiz.qs.length) return;
+    state.quiz = quiz;
+    state.answers = new Array(quiz.qs.length);
+    for(var i=0;i<state.answers.length;i++) state.answers[i] = null;
+    state.idx = 0;
+    state.shared = !!shared;
+    show('screen-quiz');
+    updateAddButtons();
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    var quiz = state.quiz, i = state.idx, q = quiz.qs[i];
+    $('qProgress').textContent = 'سؤال ' + (i+1) + ' من ' + quiz.qs.length;
+    $('qBar').style.width = Math.round((i)/quiz.qs.length*100) + '%';
+    $('qText').textContent = q.q;
+    var html = '';
+    var keys = ['A','B','C','D'];
+    for(var j=0;j<q.o.length;j++){
+      html += '<button class="opt" dir="auto" data-i="'+j+'" type="button"><span class="k">'+keys[j]+'</span><span>'+esc(q.o[j])+'</span></button>';
+    }
+    $('qOptions').innerHTML = html;
+    $('qFeedback').innerHTML = '';
+    $('qNextWrap').style.display = 'none';
+    var btns = $('qOptions').querySelectorAll('.opt');
+    for(var k=0;k<btns.length;k++){
+      btns[k].addEventListener('click', function(e){
+        var idx = parseInt(e.currentTarget.getAttribute('data-i'),10);
+        answer(idx);
+      });
+    }
+  }
+
+  function answer(choice){
+    var q = state.quiz.qs[state.idx];
+    if(state.answers[state.idx] !== null) return;
+    state.answers[state.idx] = choice;
+    var btns = $('qOptions').querySelectorAll('.opt');
+    for(var i=0;i<btns.length;i++){
+      var j = parseInt(btns[i].getAttribute('data-i'),10);
+      btns[i].disabled = true;
+      if(j === q.a) btns[i].classList.add('correct');
+      else if(j === choice) btns[i].classList.add('wrong');
+      else btns[i].classList.add('dim');
+    }
+    var correct = (choice === q.a);
+    var html = '';
+    if(correct){
+      html += '<div class="verdict ok">'+ICON_OK+' إجابة صح</div>';
+      if(q.w[q.a]) html += '<div class="why ok"><b>ليه دي الصح</b><span class="wt" dir="auto">'+esc(q.w[q.a])+'</span></div>';
+    } else {
+      html += '<div class="verdict no">'+ICON_NO+' إجابة غلط</div>';
+      if(q.w[choice]) html += '<div class="why no"><b>ليه إجابتك غلط</b><span class="wt" dir="auto">'+esc(q.o[choice])+'</span><span class="wt" dir="auto">'+esc(q.w[choice])+'</span></div>';
+      html += '<div class="why ok"><b>الصح</b><span class="wt" dir="auto">'+esc(q.o[q.a])+'</span><span class="wt" dir="auto">'+esc(q.w[q.a]||'')+'</span></div>';
+    }
+    $('qFeedback').innerHTML = html;
+    var last = (state.idx === state.quiz.qs.length-1);
+    $('nextBtn').textContent = last ? 'شوف النتيجة' : 'التالي';
+    $('qNextWrap').style.display = 'block';
+    $('qBar').style.width = Math.round((state.idx+1)/state.quiz.qs.length*100) + '%';
+  }
+
+  $('nextBtn').addEventListener('click', function(){
+    if(state.idx < state.quiz.qs.length-1){
+      state.idx++;
+      renderQuestion();
+      window.scrollTo(0,0);
+    } else {
+      renderResult();
+    }
+  });
+  $('quitBtn').addEventListener('click', function(){
+    if(state.shared) show('screen-shared'); else show('screen-ready');
+  });
+
+  /* ---------------- result ---------------- */
+  function renderResult(){
+    var quiz = state.quiz, n = quiz.qs.length, right = 0;
+    for(var i=0;i<n;i++) if(state.answers[i] === quiz.qs[i].a) right++;
+    var pct = Math.round(right/n*100);
+    $('ring').style.setProperty('--p', pct);
+    $('scoreBig').textContent = pct + '%';
+    $('scoreSmall').textContent = right + ' من ' + n;
+    var msg, title;
+    if(pct === 100){ title='كامل الدرجة'; msg='إجاباتك كلها صح. المحاضرة دي في جيبك.'; }
+    else if(pct >= 80){ title='ممتاز'; msg='فاضل تفصيلة صغيرة وراجع اللي تحت.'; }
+    else if(pct >= 60){ title='كويس'; msg='أساسك موجود، راجع الغلطات وابقى ذاكرهم تاني.'; }
+    else if(pct >= 40){ title='محتاج مراجعة'; msg='اقرا شرح الغلطات تحت، وبعدين أعِد الاختبار.'; }
+    else { title='لازم ترجع للمحاضرة'; msg='متقلقش، راجع الشرح تحت وجرّب تاني.'; }
+    $('resultTitle').textContent = title;
+    $('resultMsg').textContent = msg;
+
+    var html = '', wrong = 0;
+    for(var k=0;k<n;k++){
+      var q = quiz.qs[k], chosen = state.answers[k];
+      if(chosen === q.a) continue;
+      wrong++;
+      html += '<div class="q-item"><p class="qt" dir="auto">'+(k+1)+'. '+esc(q.q)+'</p>';
+      if(chosen !== null && chosen !== undefined){
+        html += '<div class="why no"><b>إجابتك</b><span class="wt" dir="auto">'+esc(q.o[chosen])+(q.w[chosen]?' · '+esc(q.w[chosen]):'')+'</span></div>';
+      } else {
+        html += '<div class="why no"><b>سؤال متروك</b>ما اخترتش إجابة</div>';
+      }
+      html += '<div class="why ok"><b>الصح</b><span class="wt" dir="auto">'+esc(q.o[q.a])+(q.w[q.a]?' · '+esc(q.w[q.a]):'')+'</span></div>';
+      html += '</div>';
+    }
+    if(!wrong) html = '<p class="hint" style="text-align:start">مفيش غلطات</p>';
+    $('reviewList').innerHTML = html;
+    show('screen-result');
+    updateAddButtons();
+  }
+
+  $('againBtn').addEventListener('click', function(){ startQuiz(state.quiz, state.shared); });
+
+  /* ---------------- shared landing ---------------- */
+  function renderShared(quiz){
+    $('sharedTitle').textContent = quiz.title || 'كويز جاهز';
+    $('sharedSub').textContent = 'حد بعتلك الكويز ده. اختبر نفسك في ' + quiz.qs.length + ' أسئلة';
+    $('sharedBadge').textContent = quiz.qs.length + ' أسئلة';
+    var html = '';
+    for(var i=0;i<quiz.qs.length;i++){
+      html += '<div class="q-item"><p class="qt" dir="auto">'+(i+1)+'. '+esc(quiz.qs[i].q)+'</p></div>';
+    }
+    $('sharedList').innerHTML = html;
+    $('sharedStart').onclick = function(){ startQuiz(quiz, true); };
+    state.quiz = quiz;
+    state.shared = true;
+    saveQuiz(quiz);
+    renderLastCard();
+    show('screen-shared');
+    updateAddButtons();
+  }
+
+  /* ---------------- demo ---------------- */
+  var DEMO = {
+    title: 'Evidence-Based Practice: Sample Quiz',
+    qs: [
+      { q:'What is the exact definition of Evidence-Based Practice (EBP)?',
+        o:['Using research findings only, without clinical experience',
+           'Combining the best research evidence with clinical expertise and the patient values and preferences',
+           'Applying the hospital protocol exactly as written',
+           'Relying on the nurse experience alone'],
+        a:1,
+        w:['Missing expertise and patient values','Combines all three together','That is a protocol, not EBP','Experience only, not evidence'] },
+      { q:'What represents the highest level of evidence?',
+        o:['Systematic review / meta-analysis of RCTs','A single RCT','Cohort study','Expert opinion'],
+        a:0,
+        w:['This is Level I, the highest','This is Level II, lower','This is Level III','This is Level V, weakest'] },
+      { q:'What does the letter C in PICO stand for?',
+        o:['Clinical expertise','Comparison','Care plan','Case control'],
+        a:1,
+        w:['Not part of PICO','Correct, it is Comparison','Not part of PICO','That is a study design'] }
+    ]
+  };
+
+  /* ---------------- boot ---------------- */
+  function boot(){
+    var hash = location.hash || '';
+    if(hash.indexOf('#q=') === 0){
+      var payload = hash.slice(3);
+      decodeQuiz(payload).then(function(quiz){
+        if(quiz && quiz.qs && quiz.qs.length){
+          renderShared(quiz);
+        } else {
+          show('screen-home');
+          var he = $('homeErr');
+          he.textContent = 'اللينك ناقص أو مش مظبوط، فمقدرتش أفتح الكويز. لو اللينك اتقطع وانت بتبعته، اطلب من صاحب الكويز يبعته تاني (أو يبعت اللينك القصير).';
+          he.classList.add('on');
+          toast('اللينك ناقص أو مش مظبوط');
+        }
+      });
+      return;
+    }
+    show('screen-home');
+    renderLastCard();
+  }
+
+  $('lastOpen').addEventListener('click', function(){
+    var o = loadSaved();
+    if(!o || !o.qs.length){ renderLastCard(); return; }
+    state.quiz = { title: o.title || 'Lecture Quiz', qs: o.qs };
+    state.answers = [];
+    renderReady(state.quiz);
+    show('screen-ready');
+    refreshShare();
+  });
+  $('lastClear').addEventListener('click', function(){ clearSaved(); renderLastCard(); });
+
+  $('demoBtn').addEventListener('click', function(){
+    state.quiz = JSON.parse(JSON.stringify(DEMO));
+    renderReady(state.quiz);
+    shareUrl(state.quiz).then(function(u){ $('linkBox').textContent = u; $('linkBox').style.display='block'; });
+    show('screen-ready');
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
